@@ -74,7 +74,7 @@ func buildStatefulSet(db *databasev1.Database) *appsv1.StatefulSet {
 		image = "postgres:14"
 	}
 
-	secretName := secret.Name(db)
+	secretName := secret.GetName(db)
 
 	return &appsv1.StatefulSet{
 		ObjectMeta: metav1.ObjectMeta{
