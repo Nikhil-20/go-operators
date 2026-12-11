@@ -1,0 +1,15 @@
+kubectl run ausf-go-simulator -n example-frontend --rm -it --restart=Never \
+  --image=go-sim:v1 \
+  --image-pull-policy=IfNotPresent \
+  --env="APP_MODE=client" \
+  --overrides='{
+    "spec": {
+      "containers": [{
+        "name": "ausf-go-simulator",
+        "image": "go-sim:v1",
+        "env": [{"name": "APP_MODE", "value": "client"}],
+        "volumeMounts": [{"name": "certs", "mountPath": "/certs", "readOnly": true}]
+      }],
+      "volumes": [{"name": "certs", "secret": {"secretName": "signaling-istio"}}]
+    }
+  }

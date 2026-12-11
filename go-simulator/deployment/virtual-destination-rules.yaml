@@ -1,0 +1,33 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: istio-fe-udm-fe
+  namespace: example-frontend
+spec:
+  gateways:
+    - istio-fe-signaling
+  hosts:
+    - '*'
+  http:
+    - match:
+        - uri:
+            prefix: /nudm-ueau
+      route:
+        - destination:
+            host: udm-fe-nudm-ueau.example-frontend.svc.cluster.local
+            port:
+              number: 8443
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: istio-fe-udm-fe-nudm-ueau
+  namespace: example-frontend
+spec:
+  host: udm-fe-nudm-ueau.example-frontend.svc.cluster.local
+  trafficPolicy:
+    loadBalancer:
+      simple: ROUND_ROBIN
+    tls:
+      mode: SIMPLE
+      credentialName: signaling-istio

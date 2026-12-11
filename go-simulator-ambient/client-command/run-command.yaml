@@ -1,0 +1,15 @@
+kubectl run ausf-ambient-sim -n example-frontend --rm -i --restart=Never \
+  --image=go-sim-ambient:v2 \
+  --image-pull-policy=IfNotPresent \
+  --env="APP_MODE=client"
+
+## Traffic split with http route , running over loop to see the traffic split , 
+## between 2 version of the services 
+
+for run in 1 2 3 4; do
+  echo "=== Run $run ==="
+  kubectl run ausf-ambient-sim -n example-frontend --rm -i --restart=Never \
+    --image=go-sim-ambient:v1 \
+    --image-pull-policy=IfNotPresent \
+    --env="APP_MODE=client"
+done

@@ -1,0 +1,45 @@
+helm repo add istio https://blob.istio.io/istio-release/charts
+
+helm install istio-base istio/base -n istio-system --create-namespace
+
+helm install istiod-basic-install istio/istiod -n istio-system --set revision=basic-install --set global.proxy.autoInject=disabled --wait
+
+
+
+Certificate creation 
+--------------------------
+
+# 1. Create Root CA
+openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:2048 \
+  -subj "/O=Telco-Lab/CN=5G-Root-CA" \
+  -keyout root-ca.key -out root-ca.crt
+
+# 2. Create SAN config covering both external Route host & internal K8s FQDN
+cat <<EOF > san.cnf
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+[req_distinguished_name]
+CN = signaling-example-frontend.apps.ocp4cppperf.c4lab.local
+[v3_req]
+subjectAltName = @alt_names
+[alt_names]
+DNS.1 = signaling-example-frontend.apps.ocp4cppperf.c4lab.local
+DNS.2 = ausf-fe-nausf-auth.example-frontend.svc.cluster.local
+DNS.3 = udm-fe-nudm-ueau.example-frontend.svc.cluster.local
+EOF
+
+# 3. Generate & sign the certificate
+openssl req -new -nodes -newkey rsa:2048 \
+  -keyout signaling.key -out signaling.csr -config san.cnf
+openssl x509 -req -days 365 -in signaling.csr \
+  -CA root-ca.crt -CAkey root-ca.key -CAcreateserial \
+  -out signaling.crt -extensions v3_req -extfile san.cnf
+
+# 4. Create the Istio Gateway Secret (includes ca.crt for backend verification!)
+kubectl create secret generic signaling-istio \
+  --from-file=tls.crt=signaling.crt \
+  --from-file=tls.key=signaling.key \
+  --from-file=ca.crt=root-ca.crt \
+  -n example-frontend

@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: istio-fe
+  namespace: example-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      istio: istio-fe
+  template:
+    metadata:
+      labels:
+        istio: istio-fe
+        sidecar.istio.io/inject: "true"
+      annotations:
+        inject.istio.io/templates: gateway
+        istio.io/rev: basic-install
+    spec:
+      containers:
+        - name: istio-proxy
+          image: auto
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: istio-fe
+  namespace: example-frontend
+spec:
+  type: ClusterIP
+  selector:
+    istio: istio-fe
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8443
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: istio-fe-signaling
+  namespace: example-frontend
+spec:
+  selector:
+    istio: istio-fe
+  servers:
+    - hosts:
+        - signaling-example-frontend.apps.ocp4cppperf.c4lab.local
+      port:
+        name: https
+        number: 8443
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: signaling-istio

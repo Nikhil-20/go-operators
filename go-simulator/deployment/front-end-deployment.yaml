@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: udm-fe-nudm-ueau
+  namespace: example-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: udm-fe-nudm-ueau
+  template:
+    metadata:
+      labels:
+        app: udm-fe-nudm-ueau
+    spec:
+      containers:
+        - name: udm-go-server
+          image: go-sim:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_MODE
+              value: "server"
+          ports:
+            - containerPort: 8443
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+              readOnly: true
+      volumes:
+        - name: certs
+          secret:
+            secretName: signaling-istio
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: udm-fe-nudm-ueau
+  namespace: example-frontend
+spec:
+  selector:
+    app: udm-fe-nudm-ueau
+  ports:
+    - name: https
+      port: 8443
+      targetPort: 8443
