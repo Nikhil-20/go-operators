@@ -13,7 +13,10 @@ metadata:
   name: pod-watcher-clusterrole
 rules:
 - apiGroups: [""]
-  resources: ["pods"]
+  resources: ["pods","services","secrets","configmaps"]
+  verbs: ["list","watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments","statefulsets"]
   verbs: ["list","watch"]
 
 ---
@@ -40,7 +43,10 @@ metadata:
   namespace: default
 rules:
 - apiGroups: [""]
-  resources: ["pods"]
+  resources: ["pods","services","secrets","configmaps"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments","statefulsets"]
   verbs: ["get", "list", "watch"]
 - apiGroups: [""]
   resources: ["namespaces"]
@@ -82,7 +88,7 @@ spec:
        serviceAccountName: pod-watcher-sa
        containers:
        - name: watcher-container
-         image: k8s-watcher:latest
+         image: k8sresourcewatcher:latest
          imagePullPolicy: Always
 
          volumeMounts:
@@ -106,6 +112,9 @@ data:
     watch:
       resources:
         - pods
+        - deployments
+        - services
+        - secrets
       namespaces:
         - default
         - kube-system

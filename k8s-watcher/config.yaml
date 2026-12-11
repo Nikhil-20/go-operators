@@ -1,6 +1,9 @@
 watch:
   resources:
     - pods
+    - deployments
+    - services
+    - secrets
   namespaces:
     - default
     - kube-system

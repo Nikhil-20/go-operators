@@ -44,7 +44,7 @@ func main() {
 	// fmt.Println("--- Connection Verification Complete ---\n")
 	// // --- END TEMPORARY VERIFICATION CODE ---
 
-	watcher.WatchPod(ctx, clientset, cfg.Watch.Namespaces)
+	watcher.WatchResources(ctx, clientset, cfg.Watch.Namespaces, cfg.Watch.Resources)
 
 	<-ctx.Done()
 	fmt.Println("\n[!] Shutdown signal received. Cleaning up streams and exiting...")
