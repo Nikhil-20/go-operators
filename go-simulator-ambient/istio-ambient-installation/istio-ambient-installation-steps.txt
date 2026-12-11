@@ -1,0 +1,37 @@
+# Reinstall Istio with Ambient profile
+helm uninstall istiod-basic-install -n istio-system --ignore-not-found
+helm upgrade --install istio-base istio/base -n istio-system --set defaultRevision=default
+helm install istiod istio/istiod -n istio-system --set profile=ambient
+helm install istio-cni istio/cni -n istio-system --set profile=ambient
+helm install ztunnel istio/ztunnel -n istio-system
+
+# Install Kubernetes Gateway API CRDs (required for Waypoint proxies)
+
+https://github.com/kubernetes-sigs/gateway-api/releases/v1.6.0/standard-install.yaml
+
+kubectl apply -f  https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.0/standard-install.yaml
+
+# Installing waypoint :
+
+# 1. Enable Ambient L4 mTLS on the namespace (zero sidecars injected!)
+kubectl label namespace example-frontend istio.io/dataplane-mode=ambient --overwrite
+
+# 2. Deploy the L7 Waypoint Proxy using Kubernetes Gateway API
+cat <<EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: example-frontend
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+EOF
+
+# 3. Instruct ztunnel to route L7 service traffic through this Waypoint
+kubectl label namespace example-frontend istio.io/use-waypoint=waypoint --overwrite
