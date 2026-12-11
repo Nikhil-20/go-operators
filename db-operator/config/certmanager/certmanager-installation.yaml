@@ -1,0 +1,9 @@
+
+1. kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.20.5/cert-manager.yaml
+
+
+#kubectl get pods -n cert-manager
+#NAME                                      READY   STATUS    RESTARTS        AGE
+#cert-manager-544d9c7575-76xnf             1/1     Running   27 (18m ago)    4d5h
+#cert-manager-cainjector-7ffc5db97-5hwtw   1/1     Running   4 (7h38m ago)   4d5h
+#cert-manager-webhook-56d88dbbbd-hg4bg     1/1     Running   3 (7h38m ago)   4d5h

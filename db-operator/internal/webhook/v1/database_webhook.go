@@ -69,9 +69,9 @@ func (dc *DatabaseCustomDefaulter) Default(ctx context.Context, obj *databasev1.
 
 	if obj.Spec.Image == "" {
 		if obj.Namespace == "production" {
-			obj.Spec.Image = "postgress:14"
+			obj.Spec.Image = "postgres:14"
 		} else {
-			obj.Spec.Image = "postgress:latest"
+			obj.Spec.Image = "postgres:latest"
 		}
 	}
 
@@ -130,7 +130,7 @@ func (v *DatabaseValidator) ValidateCreate(ctx context.Context, obj *databasev1.
 
 	var errors []string
 
-	if !strings.Contains(obj.Spec.Image, "postgress") {
+	if !strings.Contains(obj.Spec.Image, "postgres") {
 		errors = append(errors, fmt.Sprintf("spec.image: must be a PostgreSQL image, got '%s'. Valid examples: postgres:14, postgres:13", obj.Spec.Image))
 	}
 

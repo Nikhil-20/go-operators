@@ -1,0 +1,10 @@
+apiVersion: database.db-operator.io/v1
+kind: Database
+metadata:
+  name: invalid-test
+spec:
+  image: nginx:latest  # Invalid - not a postgres image
+  databaseName: mydb
+  username: admin
+  storage:
+    size: 10Gi
